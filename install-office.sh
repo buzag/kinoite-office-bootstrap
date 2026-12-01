@@ -98,21 +98,6 @@ install_aptos() (
     fc-cache -f "$font_dir"
 )
 
-install_vaultwarden_launcher() {
-    local applications="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
-    mkdir -p "$applications" || return
-    cat > "$applications/kinoite-office-vaultwarden.desktop" <<'DESKTOP'
-[Desktop Entry]
-Type=Application
-Name=Vaultwarden
-Comment=Open the office password vault over NetBird
-Icon=dialog-password
-Exec=xdg-open https://vaultwarden.netbird.local
-Terminal=false
-Categories=Network;Security;
-DESKTOP
-}
-
 install_anyk_launcher() {
     local destination=$1
     local applications="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
@@ -583,7 +568,10 @@ else
     install_step 'Google Chrome' flatpak install --user --noninteractive --assumeyes flathub com.google.Chrome
 fi
 install_step 'Default browser and Firefox removal' configure_browser
-install_step 'Vaultwarden launcher' install_vaultwarden_launcher
+legacy_vaultwarden_launcher="${XDG_DATA_HOME:-$HOME/.local/share}/applications/kinoite-office-vaultwarden.desktop"
+if [[ -f $legacy_vaultwarden_launcher || -L $legacy_vaultwarden_launcher ]]; then
+    install_step 'Remove old Vaultwarden launcher' rm -f -- "$legacy_vaultwarden_launcher"
+fi
 install_step Dropbox flatpak install --user --noninteractive --assumeyes flathub com.dropbox.Client
 install_step Discord flatpak install --user --noninteractive --assumeyes flathub com.discordapp.Discord
 install_step 'ArtCraft repository' flatpak remote-add --user --if-not-exists artcraft-oci https://getartcraft.com/artcraft-oci.flatpakrepo

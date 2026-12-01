@@ -4,7 +4,7 @@ On an installed **64-bit Intel or AMD Fedora Kinoite** desktop, open Konsole as 
 
 ## Office apps and ÁNYK
 
-Installs NetBird, WordCraft, GridCraft, PdfCraft, Google Chrome, Dropbox, Discord, Microsoft Aptos fonts, and ÁNYK (AbevJava). It also adds a Vaultwarden launcher.
+Installs NetBird, WordCraft, GridCraft, PdfCraft, Google Chrome, Dropbox, Discord, Microsoft Aptos fonts, and ÁNYK (AbevJava).
 
 The installer sets Chrome as the default browser for the current user and removes Firefox once Chrome is available. Chrome is pinned to the KDE panel at the next Plasma login. GridCraft opens .xlsx and .xls, WordCraft opens .docx and .doc, and PdfCraft opens .pdf by default. Firefox RPM removal takes effect after reboot.
 
@@ -28,7 +28,7 @@ If a step fails, the installer attempts the rest and lists failed steps at the e
 
 ### Vaultwarden
 
-After connecting to NetBird, open **Vaultwarden** from the KDE application menu. It opens `https://vaultwarden.netbird.local` in your default browser. The browser must trust the HTTPS certificate presented by the server.
+Connect to NetBird before signing in to Vaultwarden. Chrome must trust the HTTPS certificate presented by the server.
 
 For autofill in Chrome, install the [Bitwarden extension](https://chromewebstore.google.com/detail/bitwarden-password-manager/nngceckbapebfimnlniiiahkandclblb). On the extension sign-in screen, choose **Self-hosted**, enter `https://vaultwarden.netbird.local` as the **Server URL**, save, and sign in.
 
