@@ -78,6 +78,41 @@ download() {
         --location --retry 3 --output "$2" "$1"
 }
 
+install_aptos() (
+    local workdir font_dir
+    local -a fonts
+    font_dir="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/microsoft-aptos"
+    workdir=$(mktemp -d) || exit 1
+    trap 'rm -rf -- "$workdir"' EXIT
+
+    download 'https://download.microsoft.com/download/8/6/0/860a94fa-7feb-44ef-ac79-c072d9113d69/Microsoft%20Aptos%20Fonts.zip' "$workdir/aptos.zip" || exit 1
+    unzip -q -j "$workdir/aptos.zip" '*Aptos*.ttf' -d "$workdir" || exit 1
+    fonts=("$workdir"/Aptos*.ttf)
+    if [[ ! -s "$workdir/Aptos.ttf" ]]; then
+        echo 'The Microsoft archive did not contain Aptos.ttf.' >&2
+        exit 1
+    fi
+
+    mkdir -p "$font_dir" || exit 1
+    install -m 0644 -- "${fonts[@]}" "$font_dir/" || exit 1
+    fc-cache -f "$font_dir"
+)
+
+install_vaultwarden_launcher() {
+    local applications="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+    mkdir -p "$applications" || return
+    cat > "$applications/kinoite-office-vaultwarden.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Vaultwarden
+Comment=Open the office password vault over NetBird
+Icon=dialog-password
+Exec=xdg-open https://vaultwarden.netbird.local
+Terminal=false
+Categories=Network;Security;
+DESKTOP
+}
+
 install_anyk_launcher() {
     local destination=$1
     local applications="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
@@ -548,9 +583,11 @@ else
     install_step 'Google Chrome' flatpak install --user --noninteractive --assumeyes flathub com.google.Chrome
 fi
 install_step 'Default browser and Firefox removal' configure_browser
+install_step 'Vaultwarden launcher' install_vaultwarden_launcher
 install_step Dropbox flatpak install --user --noninteractive --assumeyes flathub com.dropbox.Client
 install_step Discord flatpak install --user --noninteractive --assumeyes flathub com.discordapp.Discord
 install_step 'ArtCraft repository' flatpak remote-add --user --if-not-exists artcraft-oci https://getartcraft.com/artcraft-oci.flatpakrepo
+install_step 'Microsoft Aptos fonts' install_aptos
 install_step WordCraft configure_craft_app wordcraft application/msword application/vnd.openxmlformats-officedocument.wordprocessingml.document
 install_step GridCraft configure_craft_app gridcraft application/vnd.ms-excel application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 install_step PdfCraft configure_craft_app pdfcraft application/pdf
