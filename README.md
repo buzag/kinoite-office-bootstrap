@@ -26,11 +26,17 @@ If a step fails, the installer attempts the rest and lists failed steps at the e
 
 ÁNYK installs silently into `$HOME/abevjava` with a per-user Temurin Java 8 runtime. The installer adds a searchable **ÁNYK (AbevJava)** shortcut to the current user’s application menu, including when the app is already installed. If setup fails, check `$HOME/abevjava_silent_install.log`. See [NAV’s installation guide](https://nav.gov.hu/pfile/file?path=%2Fnyomtatvanyok%2Fletoltesek%2Fnyomtatvanykitolto_programok%2Fnyomtatvany_apeh%2Fkeretprogramok%2Fld_abevjava%2FTelepitesi_leiras_2017.12.13._).
 
-### Vaultwarden
+### Chrome and Bitwarden setup
 
-Connect to NetBird before signing in to Vaultwarden. Chrome must trust the HTTPS certificate presented by the server.
+After installing the office apps, log into KDE and sign in to Chrome with your own profile. Connect to NetBird and make sure Chrome trusts the Vaultwarden HTTPS certificate. Then paste this into Konsole as the desktop user.
 
-For autofill in Chrome, install the [Bitwarden extension](https://chromewebstore.google.com/detail/bitwarden-password-manager/nngceckbapebfimnlniiiahkandclblb). On the extension sign-in screen, choose **Self-hosted**, enter `https://vaultwarden.netbird.local` as the **Server URL**, save, and sign in.
+```bash
+curl -fsSL https://raw.githubusercontent.com/buzag/kinoite-office-bootstrap/refs/heads/main/setup-chrome.sh | bash -s -- https://vaultwarden.netbird.local
+```
+
+The wizard detects both Flatpak and RPM Chrome, lets you choose an existing profile, and guides you through installing Bitwarden, choosing the self-hosted server, and switching off Chrome’s built-in password manager. Complete those steps and sign in from Chrome. The wizard uses `python3` and `kdialog` and runs without sudo.
+
+To use another server or set a homepage, pass your Vaultwarden URL as the first argument and your optional homepage URL as the second.
 
 ### Unattended provisioning
 
